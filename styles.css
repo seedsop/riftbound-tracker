@@ -1,0 +1,375 @@
+:root {
+  color-scheme: light;
+  --bg: #f6f3ed;
+  --panel: #fffdfa;
+  --ink: #1e2528;
+  --muted: #667172;
+  --line: #ddd5c9;
+  --accent: #176c6a;
+  --accent-dark: #0f4f4d;
+  --gold: #b9852b;
+  --danger: #9f2f3f;
+  --shadow: 0 18px 45px rgba(37, 33, 24, 0.12);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  line-height: 1.5;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+.app-shell {
+  margin: 0 auto;
+  max-width: 1680px;
+  min-height: 100vh;
+  padding: 28px;
+}
+
+.topbar {
+  align-items: center;
+  display: flex;
+  gap: 20px;
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+
+.eyebrow {
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  margin: 0 0 4px;
+  text-transform: uppercase;
+}
+
+h1,
+h2 {
+  margin: 0;
+}
+
+h1 {
+  font-size: clamp(2rem, 4vw, 4rem);
+  line-height: 0.98;
+}
+
+h2 {
+  font-size: 1.05rem;
+}
+
+.topbar-actions {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+}
+
+button,
+.file-label {
+  border: 0;
+  cursor: pointer;
+}
+
+.primary-button,
+.secondary-button,
+.icon-button {
+  align-items: center;
+  border-radius: 8px;
+  display: inline-flex;
+  font-weight: 800;
+  justify-content: center;
+  min-height: 42px;
+}
+
+.primary-button {
+  background: var(--accent);
+  color: white;
+  padding: 0 18px;
+}
+
+.primary-button:hover {
+  background: var(--accent-dark);
+}
+
+.secondary-button {
+  background: #efe6d7;
+  color: var(--ink);
+  padding: 0 14px;
+  width: 100%;
+}
+
+.icon-button {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  height: 42px;
+  width: 42px;
+}
+
+.file-label input {
+  display: none;
+}
+
+.summary-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 16px;
+}
+
+.summary-grid article {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  padding: 16px;
+}
+
+.summary-grid span,
+.sync-panel dt,
+label {
+  color: var(--muted);
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.summary-grid strong {
+  display: block;
+  font-size: 1.7rem;
+  margin-top: 6px;
+}
+
+.controls {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(260px, 2fr) repeat(3, minmax(150px, 1fr));
+  margin-bottom: 16px;
+  padding: 14px;
+}
+
+.controls input,
+.controls select,
+.card-table input {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--ink);
+  min-height: 38px;
+  outline: none;
+  padding: 8px 10px;
+  width: 100%;
+}
+
+.controls input:focus,
+.controls select:focus,
+.card-table input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(23, 108, 106, 0.16);
+}
+
+.workspace {
+  align-items: start;
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 280px minmax(0, 1fr);
+}
+
+.sync-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  padding: 18px;
+  position: sticky;
+  top: 20px;
+}
+
+.sync-panel p {
+  color: var(--muted);
+  margin: 10px 0 18px;
+}
+
+.sync-panel dl {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 18px;
+}
+
+.sync-panel dd {
+  font-weight: 800;
+  margin: 2px 0 0;
+}
+
+.table-header {
+  align-items: baseline;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.table-header span {
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.card-table-wrap {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  max-height: 68vh;
+  overflow: auto;
+}
+
+.card-table {
+  border-collapse: collapse;
+  min-width: 1320px;
+  width: 100%;
+}
+
+.card-table th {
+  background: #efe9df;
+  color: #424b4c;
+  font-size: 0.76rem;
+  padding: 10px;
+  position: sticky;
+  text-align: left;
+  text-transform: uppercase;
+  top: 0;
+  z-index: 1;
+}
+
+.card-table td {
+  border-top: 1px solid var(--line);
+  padding: 9px 10px;
+  vertical-align: middle;
+}
+
+.card-cell {
+  align-items: center;
+  display: flex;
+  gap: 10px;
+  min-width: 260px;
+}
+
+.card-cell img {
+  aspect-ratio: 0.716;
+  background: #ece5db;
+  border-radius: 5px;
+  height: 56px;
+  object-fit: cover;
+  width: 40px;
+}
+
+.card-cell strong,
+.card-cell span {
+  display: block;
+}
+
+.card-cell span {
+  color: var(--muted);
+  font-size: 0.84rem;
+}
+
+.card-table td:nth-child(2),
+.card-table td:nth-child(3),
+.card-table td:nth-child(4),
+.card-table td:nth-child(9) {
+  color: #344042;
+  font-weight: 700;
+}
+
+.finish-badge {
+  background: #efe6d7;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: #2f3a3b;
+  display: inline-flex;
+  font-size: 0.78rem;
+  font-weight: 900;
+  min-width: 74px;
+  padding: 4px 9px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.finish-badge[data-finish="foil"] {
+  background: #f7e8b8;
+  border-color: #d2a649;
+  color: #6b4d0c;
+}
+
+.card-table input[type="number"] {
+  min-width: 80px;
+}
+
+.card-table input[type="text"] {
+  min-width: 120px;
+}
+
+.empty-state {
+  color: var(--muted);
+  font-weight: 700;
+  margin: 18px 0 0;
+  text-align: center;
+}
+
+.is-hidden {
+  display: none;
+}
+
+@media (max-width: 980px) {
+  .app-shell {
+    padding: 18px;
+  }
+
+  .topbar,
+  .workspace {
+    display: block;
+  }
+
+  .topbar-actions {
+    margin-top: 14px;
+  }
+
+  .summary-grid,
+  .controls {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sync-panel {
+    margin-bottom: 16px;
+    position: static;
+  }
+}
+
+@media (max-width: 620px) {
+  .summary-grid,
+  .controls {
+    grid-template-columns: 1fr;
+  }
+
+  .topbar-actions {
+    flex-wrap: wrap;
+  }
+
+  .primary-button {
+    flex: 1 1 180px;
+  }
+}

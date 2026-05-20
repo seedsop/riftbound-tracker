@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Riftbound Card Tracker</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Personal collection</p>
+          <h1>Riftbound Card Tracker</h1>
+        </div>
+        <div class="topbar-actions">
+          <button id="syncCardsButton" class="primary-button" type="button">Sync cards</button>
+          <button id="exportButton" class="icon-button" type="button" aria-label="Export collection" title="Export collection">
+            <span aria-hidden="true">↓</span>
+          </button>
+          <label class="icon-button file-label" aria-label="Import collection" title="Import collection">
+            <span aria-hidden="true">↑</span>
+            <input id="importInput" type="file" accept="application/json" />
+          </label>
+        </div>
+      </header>
+
+      <main>
+        <section class="summary-grid" aria-label="Collection summary">
+          <article>
+            <span>Total cards</span>
+            <strong id="totalCards">0</strong>
+          </article>
+          <article>
+            <span>Foils</span>
+            <strong id="foilCount">0</strong>
+          </article>
+          <article>
+            <span>Non-foils</span>
+            <strong id="nonFoilCount">0</strong>
+          </article>
+          <article>
+            <span>Value</span>
+            <strong id="collectionValue">$0.00 / ₱0.00</strong>
+          </article>
+        </section>
+
+        <section class="controls" aria-label="Filters">
+          <div class="search-wrap">
+            <label for="searchInput">Search</label>
+            <input id="searchInput" type="search" placeholder="Card name, set, rarity, color..." autocomplete="off" />
+          </div>
+          <div>
+            <label for="setFilter">Set</label>
+            <select id="setFilter">
+              <option value="">All sets</option>
+            </select>
+          </div>
+          <div>
+            <label for="rarityFilter">Rarity</label>
+            <select id="rarityFilter">
+              <option value="">All rarities</option>
+            </select>
+          </div>
+          <div>
+            <label for="ownedFilter">View</label>
+            <select id="ownedFilter">
+              <option value="all">All cards</option>
+              <option value="owned">Owned only</option>
+              <option value="missing">Missing only</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="workspace">
+          <aside class="sync-panel">
+            <h2>Data source</h2>
+            <p>
+              Card metadata syncs from Riftcodex. TCGPlayer median prices can be entered manually today and wired to an API later.
+            </p>
+            <dl>
+              <div>
+                <dt>Cards loaded</dt>
+                <dd id="cardsLoaded">0</dd>
+              </div>
+              <div>
+                <dt>Last card sync</dt>
+                <dd id="lastSync">Never</dd>
+              </div>
+              <div>
+                <dt>Database</dt>
+                <dd id="databaseStatus">Local only</dd>
+              </div>
+              <div>
+                <dt>USD to PHP</dt>
+                <dd>55 fixed</dd>
+              </div>
+            </dl>
+            <button id="clearCollectionButton" class="secondary-button" type="button">Clear collection entries</button>
+          </aside>
+
+          <section>
+            <div class="table-header">
+              <h2>Cards</h2>
+              <span id="resultCount">0 results</span>
+            </div>
+            <div class="card-table-wrap">
+              <table class="card-table">
+                <thead>
+                  <tr>
+                    <th>Card</th>
+                    <th>Color</th>
+                    <th>Set</th>
+                    <th>Rarity</th>
+                    <th>Finish</th>
+                    <th>Qty</th>
+                    <th>Language</th>
+                    <th>TCG median</th>
+                    <th>PHP</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody id="cardsBody"></tbody>
+              </table>
+            </div>
+            <p id="emptyState" class="empty-state">Sync cards to start tracking your collection.</p>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <template id="cardRowTemplate">
+      <tr>
+        <td class="card-cell">
+          <img alt="" />
+          <div>
+            <strong></strong>
+            <span></span>
+          </div>
+        </td>
+        <td data-field="color"></td>
+        <td data-field="set"></td>
+        <td data-field="rarity"></td>
+        <td><span data-field="finish" class="finish-badge"></span></td>
+        <td><input data-field="quantity" min="0" type="number" inputmode="numeric" /></td>
+        <td><input data-field="language" type="text" list="languageOptions" /></td>
+        <td><input data-field="tcgMedianUsd" min="0" step="0.01" type="number" inputmode="decimal" /></td>
+        <td data-field="phpPrice"></td>
+        <td><input data-field="notes" type="text" /></td>
+      </tr>
+    </template>
+
+    <datalist id="languageOptions">
+      <option value="English"></option>
+      <option value="Japanese"></option>
+      <option value="Chinese"></option>
+      <option value="Korean"></option>
+    </datalist>
+
+    <script src="./app.js" type="module"></script>
+  </body>
+</html>
