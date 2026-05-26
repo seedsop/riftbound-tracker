@@ -6,9 +6,10 @@ A free-hostable personal Riftbound TCG collection tracker.
 
 - Syncs card metadata from the open Riftcodex API.
 - Tracks non-foil and foil as separate collection entries, each with its own quantity, language, notes, and TCGPlayer median USD price.
-- Calculates PHP value as `TCGPlayer median x 55`.
+- Calculates PHP value as `TCGPlayer median x 60`.
 - Stores data in browser localStorage for the first personal version.
 - Exports and imports your collection as JSON.
+- Exports the full tracker as an Excel-friendly CSV.
 - Includes a Supabase schema for the later hosted database upgrade.
 
 ## Run locally

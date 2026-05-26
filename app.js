@@ -2,7 +2,7 @@ import { SUPABASE_CONFIG } from "./supabase-config.js";
 
 const CARD_API = "https://api.riftcodex.com/cards";
 const PAGE_SIZE = 100;
-const PHP_RATE = 55;
+const PHP_RATE = 60;
 const CARD_STORE_KEY = "riftbound.cards.v1";
 const COLLECTION_STORE_KEY = "riftbound.collection.v1";
 const SETTINGS_STORE_KEY = "riftbound.settings.v1";
@@ -30,6 +30,7 @@ state.collection = migrateLegacyCollection(state.collection);
 
 const els = {
   syncCardsButton: document.querySelector("#syncCardsButton"),
+  exportCsvButton: document.querySelector("#exportCsvButton"),
   exportButton: document.querySelector("#exportButton"),
   importInput: document.querySelector("#importInput"),
   clearCollectionButton: document.querySelector("#clearCollectionButton"),
@@ -51,6 +52,7 @@ const els = {
 };
 
 els.syncCardsButton.addEventListener("click", syncCards);
+els.exportCsvButton.addEventListener("click", exportCollectionCsv);
 els.exportButton.addEventListener("click", exportCollection);
 els.importInput.addEventListener("change", importCollection);
 els.clearCollectionButton.addEventListener("click", clearCollection);
@@ -122,8 +124,8 @@ async function syncCards() {
 
 async function loadFromSupabase() {
   const [cards, entries] = await Promise.all([
-    supabaseSelect("cards", "select=*&order=set_id.asc,collector_number.asc"),
-    supabaseSelect("collection_entries", "select=*"),
+    supabaseSelectAll("cards", "select=*&order=set_id.asc,collector_number.asc"),
+    supabaseSelectAll("collection_entries", "select=*"),
   ]);
 
   if (cards.length) {
@@ -154,12 +156,28 @@ async function deleteEntriesFromSupabase() {
   if (!response.ok) throw new Error(await response.text());
 }
 
-async function supabaseSelect(table, query) {
-  const response = await fetch(`${SUPABASE_REST_URL}/${table}?${query}`, {
-    headers: supabaseHeaders(),
-  });
-  if (!response.ok) throw new Error(await response.text());
-  return response.json();
+async function supabaseSelectAll(table, query) {
+  const rows = [];
+  const chunkSize = 1000;
+
+  while (true) {
+    const from = rows.length;
+    const response = await fetch(`${SUPABASE_REST_URL}/${table}?${query}`, {
+      headers: {
+        ...supabaseHeaders(),
+        Range: `${from}-${from + chunkSize - 1}`,
+      },
+    });
+
+    if (!response.ok) throw new Error(await response.text());
+
+    const chunk = await response.json();
+    rows.push(...chunk);
+
+    if (chunk.length < chunkSize) {
+      return rows;
+    }
+  }
 }
 
 async function supabaseUpsert(table, rows, onConflict) {
@@ -392,9 +410,92 @@ function exportCollection() {
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `riftbound-collection-${new Date().toISOString().slice(0, 10)}.json`;
+  link.download = `riftbound-collection-${dateStamp()}.json`;
   link.click();
   URL.revokeObjectURL(url);
+}
+
+function exportCollectionCsv() {
+  const rows = buildCsvRows();
+  const csv = rows.map((row) => row.map(csvCell).join(",")).join("\r\n");
+  const blob = new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `riftbound-tracker-${dateStamp()}.csv`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+function buildCsvRows() {
+  const rows = [
+    [
+      "Card Name",
+      "Riftbound ID",
+      "TCGPlayer ID",
+      "Color",
+      "Set",
+      "Set ID",
+      "Rarity",
+      "Finish",
+      "Quantity",
+      "Language",
+      "TCG Median USD",
+      "TCG Median PHP",
+      "Total Value USD",
+      "Total Value PHP",
+      "Notes",
+    ],
+  ];
+
+  state.cards.forEach((card) => {
+    FINISHES.forEach((finish) => {
+      const entry = getEntry(card.id, finish.id);
+      const quantity = Number(entry.quantity || 0);
+      const medianUsd = Number(entry.tcgMedianUsd || 0);
+      const medianPhp = medianUsd * PHP_RATE;
+
+      rows.push([
+        card.name,
+        card.riftboundId,
+        card.tcgplayerId,
+        card.color,
+        card.setLabel,
+        card.setId,
+        card.rarity,
+        finish.label,
+        quantity,
+        entry.language || "English",
+        formatCsvNumber(medianUsd),
+        formatCsvNumber(medianPhp),
+        formatCsvNumber(quantity * medianUsd),
+        formatCsvNumber(quantity * medianPhp),
+        entry.notes || "",
+      ]);
+    });
+  });
+
+  return rows;
+}
+
+function csvCell(value) {
+  const text = String(value ?? "");
+  if (/[",\r\n]/.test(text)) {
+    return `"${text.replaceAll('"', '""')}"`;
+  }
+  return text;
+}
+
+function formatCsvNumber(value) {
+  return Number(value || 0).toFixed(2);
+}
+
+function dateStamp() {
+  const date = new Date();
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
 }
 
 async function importCollection(event) {

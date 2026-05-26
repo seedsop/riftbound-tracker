@@ -109,6 +109,10 @@ button,
   width: 100%;
 }
 
+.compact-button {
+  width: auto;
+}
+
 .icon-button {
   background: var(--panel);
   border: 1px solid var(--line);
